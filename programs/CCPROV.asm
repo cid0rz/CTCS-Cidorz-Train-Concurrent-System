@@ -11,10 +11,11 @@ mul r5 1000000
 btr [virtual-signal=signal-grey] ;wait for polling signal
 slp 4
 xmov mem1 red
+fid r9 mem1 r8 ;stack size of the goods
 idx r3 m1 r8
 :wait_comm
 btr [virtual-signal=signal-yellow]
-slp 9
+slp 10
 xmov mem2 red
 xmov mem3 mem2
 xmod mem3 1000
@@ -37,7 +38,7 @@ xflt mem2 mem4 mem2
 xmov mem3 mem2
 xmod mem3 1000
 xmul mem3 1000
-xclt mem3 mem3 r8 ;keep the ones we can fully deliver
+xcle mem3 mem3 r8 ;keep the ones we can fully deliver
 xflt mem2 mem2 mem3 ;filter the list
 
 :bid_for_reply
@@ -59,7 +60,7 @@ blt red1 0 :start ;no more retries
 jmp :bid_for_reply
 
 :clean
-mov mem2@7 0
+nop ;was mov mem2@7 0: a memory cell takes a signal, not a bare number
 blt red1 0 :start ;no more retries
 jmp :bid_for_reply
 
@@ -69,9 +70,9 @@ fig r4 [virtual-signal=signal-L] ;number of locomotives
 fig r5 [virtual-signal=signal-W] ;number of wagons
 fig r6 [virtual-signal=signal-station-number]  ;station number
 fid r1 mem3 r1 ; items to deliver
-div r1 r3 ;number of stacks
+div r1 r9 ;number of stacks
 div r1 40 ;number of wagons
-floor r1
+ceil r1 ;part of a wagon is a wagon
 div r1 r5 ;number of trains
 ceil r1 ;we always round up for safety
 sst r6 r2

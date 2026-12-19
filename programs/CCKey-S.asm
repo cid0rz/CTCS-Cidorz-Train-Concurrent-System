@@ -18,10 +18,10 @@ jmp :assign_ch
 mov out1 1[virtual-signal=signal-yellow]
 mov out1 0
 ;test
-slp 8
+slp 9
 xmov mem2 red
 beq cnm2 0 :wait
-slp 58
+slp 80
 mov out1 1[virtual-signal=signal-yellow]
 mov out1 0
 slp 36
@@ -41,7 +41,7 @@ mov out1 -1[virtual-signal=signal-cyan]
 clr out
 
 :confirm
-slp 10
+slp 13
 mov out1 1[virtual-signal=signal-green]
 mov out1 0
 ;xmov mem3 red
@@ -49,6 +49,6 @@ jmp :start
 
 :wait
 slp 100
-mov out1 [virtual-signal=signal-white]
+mov out1 1[virtual-signal=signal-white] ;a signal without a count is nothing on the wire
 clr out
 jmp :start

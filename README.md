@@ -18,3 +18,19 @@ For now The depot I've built is not capable of supplying multiple configurations
 
 In this depot each station is responsible for a channel, when its channel has an order it dispatches the trains (that have the correct composition) to the provider. To make it compatible with multiple compositions will increase complexity quite a lot.
 
+## Changes for fCPU 0.5 (branch fcpu-0.5-fixes)
+
+Found by running the programs in the [CNSim](https://github.com/cid0rz/cnsim) simulator and in headless games with fCPU 0.5.1. They have not been run again with your mock-up and Smarter Trains.
+
+| Program | Change | Why |
+|---|---|---|
+| CCPROV | `div r1 r3` → `div r1 r9`, with `fid r9 mem1 r8` after loading the dictionary | the items were divided by the goods' place in the list, not by their stack size |
+| CCPROV | `floor r1` → `ceil r1` (wagons) | an order of less than one wagon booked no train |
+| CCPROV | `xclt` → `xcle` | a provider holding exactly what was asked did not serve it |
+| CCPROV | `mov mem2@7 0` → `nop` | the mod stops the fCPU: a memory cell takes a signal, not a bare number. The rejected entry stays in the list and can be picked again |
+| CCKey-S | white is sent with a count of 1 | without a count nothing goes on the wire, and a round with no requests never ends |
+| CCKey-S, CCPROV | `slp` 8→9, 9→10, 58→80, 10→13 | the vector instructions take longer than the old waits allowed |
+| CCMain-S | `clr out` → `mov out1 0` | from the second round on the dictionary arrived late, on top of the channel list |
+
+Not changed, but to know with more than one kind of goods: `idx` numbers signals in the order a program first looks them up, not by their place in the dictionary, so stations that handle different goods number them alike.
+
